@@ -24,7 +24,7 @@ function buscar(req, res) {
             lista.push({ 
 
                 id_musica: dados.data[i].id,
-                musica: dados.data[i].title,
+                titulo: dados.data[i].title,
                 id_artista: dados.data[i].artist.id,
                 artista: dados.data[i].artist.name,
                 foto_artista: dados.data[i].artist.picture_xl,

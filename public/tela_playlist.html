@@ -167,7 +167,7 @@
                     for (let i = 0; i < musicas.length; i++) {
 
                         popupBusca.innerHTML += 
-                        `<li onclick="mostrar(${i})"><img src="${musicas[i].capa}">${musicas[i].musica} - ${musicas[i].artista}</li>`;
+                        `<li onclick="mostrar(${i})"><img src="${musicas[i].capa}">${musicas[i].titulo} - ${musicas[i].artista}</li>`;
 
                     }
 
@@ -221,11 +221,11 @@
         `
         <div class="linha_musica">
 
-            <img src="${musica.capa}" alt="Capa de ${musica.musica}">
+            <img src="${musica.capa}" alt="Capa de ${musica.titulo}">
 
             <div class="info_musica">
 
-                <div class="nome">${musica.musica}</div>
+                <div class="nome">${musica.titulo}</div>
 
                 <div class="artista">${musica.artista}</div>
 
@@ -417,7 +417,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                musica: musica.musica,
+                titulo: musica.titulo,
                 artista: musica.artista,
                 genero: genero,
                 id_musica: musica.id_musica,

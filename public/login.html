@@ -85,7 +85,6 @@
         if (emailVar == "" || senhaVar == "") {
             
             alert(`Há campo(s) em branco. Tente novamente.`)
-            document.getElementById("tela_loading").style.display = "none"
             return false;
             
         }
@@ -129,6 +128,8 @@
                     console.error(texto);
                     alert(texto);
                 });
+                
+                document.getElementById("tela_loading").style.display = "none" 
             }
 
         }).catch(function (erro) {

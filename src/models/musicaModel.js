@@ -2,17 +2,17 @@ var database = require("../database/config")
 
 
 // aqui faz o insert de músicas quando o usuário clica nela no popup de sugestões
-function cadastrar(musica, artista, genero, id_musica, id_artista, capa, foto_artista) { 
+function cadastrar(titulo, artista, genero, id_musica, id_artista, capa, foto_artista) {
 
     console.log("salvei uma música ai")
 
     var instrucaoSql = 
     `
-        INSERT INTO musica (musica, artista, genero, id_musica, id_artista, capa, foto_artista) VALUES 
+        INSERT INTO musica (titulo, artista, genero, id_musica, id_artista, capa, foto_artista) VALUES
         (?, ?, ?, ?, ?, ?, ?);
     `;
 
-    var valores = [musica, artista, genero, id_musica, id_artista, capa, foto_artista]
+    var valores = [titulo, artista, genero, id_musica, id_artista, capa, foto_artista]
 
     return database.executar(instrucaoSql, valores);
 
@@ -38,10 +38,10 @@ function listar(idUsuario) {
     var instrucaoSql = 
 
     `
-        SELECT m.id, m.id_musica, m.musica, m.artista, m.capa, m.genero
-        FROM usuario_musica um
-        JOIN musica m ON m.id = um.fk_musica
-        WHERE um.fk_usuario = ?;
+        SELECT musica.id, musica.id_musica, musica.titulo, musica.artista, musica.capa, musica.genero
+        FROM usuario_musica
+        JOIN musica ON musica.id = usuario_musica.fk_musica
+        WHERE usuario_musica.fk_usuario = ?;
     `;
 
     return database.executar(instrucaoSql, [idUsuario]);
