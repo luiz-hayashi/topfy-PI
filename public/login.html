@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Topfy</title>
@@ -61,13 +62,15 @@
 
         </div>
 
+        <div class="tela_loading" id="tela_loading">
+
+            <img src="assets/circle-loading.gif" alt="">
+
+        </div>
+
     </div>
     
-    <div class="tela_loading">
-
-        <div class="spinner"></div>
-
-    </div>
+    
 
 
 </body>
@@ -80,12 +83,16 @@
         var senhaVar = senha_input.value;
 
         if (emailVar == "" || senhaVar == "") {
+            
             alert(`Há campo(s) em branco. Tente novamente.`)
+            document.getElementById("tela_loading").style.display = "none"
             return false;
+            
         }
 
         console.log("FORM LOGIN: ", emailVar);
         console.log("FORM SENHA: ", senhaVar);
+        document.getElementById("tela_loading").style.display = "flex"
 
         fetch("/usuarios/autenticar", {
             method: "POST",

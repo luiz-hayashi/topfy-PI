@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Playlist - Topfy</title>
@@ -291,16 +292,20 @@
         const inputGenero = card.querySelector(".input_genero")
 
         if (genero) {
+
             botaoGenero.textContent = genero
             inputGenero.value = genero
+
         }
 
         // ABRIR CAMPO DE GÊNERO
 
         botaoGenero.onclick = function () {
+
             botaoGenero.style.display = "none";
             inputGenero.style.display = "inline-block";
             inputGenero.focus()
+            
         };
 
         // SALVAR AO PRESSIONAR ENTER OU SAIR DO CAMPO

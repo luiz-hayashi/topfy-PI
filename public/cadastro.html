@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - Topfy</title>
@@ -63,7 +64,11 @@
 
         </div>
 
-        
+        <div class="tela_loading" id="tela_loading">
+
+            <img src="assets/circle-loading.gif" alt="">
+
+        </div>
 
     </div>
     
@@ -98,6 +103,8 @@
       alert(`O campo de confirmação de senha está diferente da senha. Tente novamente`);
       return false;
     }
+
+    document.getElementById("tela_loading").style.display = "flex"
 
     // Enviando o valor da nova input
     fetch("/usuarios/cadastrar", {

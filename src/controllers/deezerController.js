@@ -13,7 +13,7 @@ function buscar(req, res) {
 
     })
 
-    /* AQUI EU BUSCO O JSON DE TODAS AS RESPOSTAS PROVAVÉIS E LIMITO A 8*/
+    /* AQUI EU BUSCO O JSON DE TODAS AS RESPOSTAS PROVAVÉIS E LIMITO A 20*/
 
     .then(function (dados) {
 

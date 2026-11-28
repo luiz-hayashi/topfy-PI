@@ -270,13 +270,13 @@ body {
 
     .tela_loading {
 
-        display: flex;
+        display: none;
         position: fixed;
+        inset: 0;
         align-items: center;
         justify-content: center;
-        inset: 0;
-        backdrop-filter: blur;
-        z-index: 10;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1000;
 
     }
     
