@@ -4,8 +4,8 @@ function criarGraficoGeneros(generos) {
     var quantidades = [];
 
     for (var i = 0; i < generos.length; i++) {
-        nomesGeneros.push(generos[i].genero);
-        quantidades.push(Number(generos[i].total));
+        nomesGeneros.push(generos[i].genero); // cria a lista com os nomes do generos
+        quantidades.push(Number(generos[i].total)); // 
     }
 
     new Chart(canvas, {
@@ -52,6 +52,7 @@ function criarGraficoGeneros(generos) {
                         }
 
                         return ((valor / total) * 100).toFixed(1) + "%";
+                        // aqui acontece a conta, divide pelo total, e *100
                     }
                 },
                 legend: {

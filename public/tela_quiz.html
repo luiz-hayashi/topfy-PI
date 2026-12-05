@@ -131,7 +131,7 @@
     </div>
 
 <script>
-    const perfis = [
+    const perfis = [ // aqui são todos os perfis/resultado possíveis. temos as propriedades, e dentro dela, um objeto de musicas, com as músicas de cada perfil
         { id: "cosmopolita", nome: "Cosmopolita", cor: "#ec4899", fundo: "linear-gradient(to bottom, #3d1629 0%, #121212 25%)", frase: "“Para aqueles que encontram sua voz em meio às multidões.”", musicas: [
             { titulo: "Não Te Amo", artista: "Jão", imagem: "imagens/musicas%20topfy%20quiz/capa_naoteamo_jao.jpg" },
             { titulo: "The One That Got Away", artista: "Katy Perry", imagem: "imagens/musicas%20topfy%20quiz/capa_theonethatgotaway_katyperry.jpg" },
@@ -164,7 +164,7 @@
         ]}
     ];
 
-    const perguntas = [
+    const perguntas = [ // aqui são as perguntas, e o peso delas
         { texto: "Para mim, o auge de uma boa música é aquele refrão inesquecível que faz todo mundo cantar junto em perfeita sintonia.", pesos: { cosmopolita: 2 } },
         { texto: "Gosto de canções íntimas e carregadas de sentimento, daquelas que falam sobre amor, saudade e vulnerabilidade sem pressa.", pesos: { rustico: 1, notivago: 1 } },
         { texto: "Muitas vezes, a construção de uma batida eletrônica e o impacto de um drop me arrepiam muito mais do que qualquer letra.", pesos: { entropico: 2 } },
@@ -181,7 +181,7 @@
     let resultadosQuiz = [];
     let perfilSelecionado = {};
 
-    function quiz_time() {
+    function quiz_time() {// quando você starta o quiz, essa função é executada, que inicia tudo do zero
 
         contador = 0;
         pontos = { cosmopolita: 0, entropico: 0, rustico: 0, notivago: 0, alternativo: 0, visceral: 0 }
@@ -195,11 +195,13 @@
         telaQuiz.style.display = "flex"
         contadorQuestao.style.display = "flex"
         telaResultado.style.display = "none"
-        mostrarPergunta();
+        mostrarPergunta();// e executa mostrar pergunta
 
     }
 
     function mostrarPergunta() {
+
+        // essa função puxa as perguntas de dentro do json, e exibe o contador
 
         document.getElementById("questao").textContent = perguntas[contador].texto;
         document.getElementById("contador_questao").textContent = (contador + 1) + "/9"
@@ -207,21 +209,25 @@
         if (contador === 8) {
 
             document.getElementById("botao_questao").textContent = "Finalizar"
+            // quando estiver na última pergunta, o botão vira finalizar, e não próxima
 
         } else {
 
             document.getElementById("botao_questao").textContent = "Próxima"
+            // se não, continua como próxima
 
         }
 
-        document.getElementById("formulario_resposta").reset();
+        document.getElementById("formulario_resposta").reset();// e reseta as seleções dos elementos radio
     }
 
-    function proxima_questao() {
+    function proxima_questao() { // toda vez que clica em próxima questao, essa função é executada
+                                // e ela lá no final faz executar mostrar_questao
         
         let valor = 0;
         let respondeu = false
 
+        // esse aqui é a lógica por trás de cada bolinha respondida. do discordo muito, discordo pouco
         if (document.getElementById("resposta1").checked) {
             valor = -20;
             respondeu = true
@@ -248,9 +254,10 @@
             return
         }
 
-        const pesos = perguntas[contador].pesos;
-        let quantidadeDePerfis = 0
+        const pesos = perguntas[contador].pesos; // declara o peso que a questão tem, baseado no contador
+        let quantidadeDePerfis = 0              // assim, soma/subtrai ponto da questão, e do peso dela
 
+        
         for (let i = 0; i < perfis.length; i++) {
 
             if (pesos[perfis[i].id] !== undefined) {

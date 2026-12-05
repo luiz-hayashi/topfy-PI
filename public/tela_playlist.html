@@ -10,8 +10,10 @@
     <script src="./js/sessao.js"></script>
 </head>
 
-<body>
-<body onload="validarSessao()">
+<body onload="validarSessao()"> 
+<!--onload faz a função ser executada assim que a página carrega, e a função executada verifica 
+se o sessionStorage, que é a sessão logada do usuário existe.
+Se o usuário ainda não tiver feito o login com email, ele é redirecionado a login-->
 
     <div class="conteudo">
 
@@ -20,7 +22,7 @@
             <div class="logo_navbar">
 
                 <img src="imagens/logotopfywbg.png" alt="" onclick="limparSessao()">
-
+                <!--                                     Se clicar na logo, faz logoff-->
             </div>
 
             <div class="elemento_playlist">
@@ -76,7 +78,7 @@
                 <div class="cards_musicas_playlist" id="cards_musicas_playlist"></div>
 
                 <div class="campo_buscar_musica">
-
+                    <!--Ao digitar no input de buscar música, executa a função de buscar musica-->
                     <input oninput="buscarMusica()" id="input_busca_musica" type="text">
 
                     <ul id="popup_busca_musica"></ul>
@@ -97,8 +99,7 @@
 </html>
 <script>
     
-    // alguns elementos da tela que eu vou precisar gravar como variável pois o javascript vai precisar manusear
-
+    // alguns elementos do HTML declarados como variáveis, para que Javascript possa manipular-los
     const inputBusca = document.getElementById("input_busca_musica")
     const popupBusca = document.getElementById("popup_busca_musica")
     const containerCards = document.getElementById("cards_musicas_playlist")
@@ -107,49 +108,54 @@
     let temporizador
 
     let listaMusicas = []
-
-
-    // aqui acontece a requisição para a API da Deezer
-    // eu primeiro faço um trim, e lowercase para limpar a busca do usuário
-    // o cleartimeout serve para resetar a latência de 400ms caso o usuário volte a digitar antes que o
-    // o temporizador chegue ao fim
-
-    // quando a input tem mais de 2 caracteres, a requisição ao endpoint da Deezer acontece
+    
+    
 
     function buscarMusica() {
 
+        // eu primeiro faço um trim, e lowercase para limpar a busca do usuário
         const texto = inputBusca.value.trim().toLowerCase()
 
+        // o cleartimeout serve para resetar a latência de 400ms caso o usuário volte a digitar 
+        // antes que o temporizador chegue ao fim
         clearTimeout(temporizador)
 
         if (texto.length < 2) {
 
+            // a função vai ser executada sempre que for digitado algo, mas a requisição só
+            // segue se houver mais que dois caracteres dentro do input
+            // isso vale também para quando o usuário apaga o que tem dentro do input
             popupBusca.style.display = "none"
             return
 
         }
 
         // aqui tem um "buscando artificial", que na verdade só está esperando a requisição chegar após o timeout
-
         popupBusca.style.display = "block"
         popupBusca.innerHTML = "<li>Buscando...</li>"
 
+        // aqui é setado um timeout, que é um intervalo até que algo aconteça, é como agendar
+        // a hora que essa função é executada. Isso se chama debounce
         temporizador = setTimeout(function () {
 
-            fetch("/deezer/buscar?q=" + encodeURIComponent(texto)) // promise de que vai entregar o resultado da busca
+            // aqui acontece a requisição dentro do servidor do projeto, que percorre a rota até o 
+            // endpoint da Deezer de busca de músicas. Por padrão, é GET
+            fetch("/deezer/buscar?q=" + encodeURIComponent(texto)) // routes deezer.js -> deezerController.js
+            // promise de que vai entregar 
+            // o resultado da busca
 
                 .then(function (resposta) {
 
                     if (!resposta.ok) throw new Error("Erro na busca.")
-                    return resposta.json()
-
-                    // caso a resposta seja um erro de HTTP, e não um erro do promise.
-                    // é quando uma resposta de fato de chega/resolvida, mas não é o promise esperado
+                    // se a resposta não for bem sucedida solta um erro
+                    return resposta.json()  
+                    // se for bem sucedida, retorna o json lista da deezerController
+                    // e trás para cá na página
 
                 })
 
                 .then(function (musicas) {
-
+                    // aqui o objeto da resposta, vira musicas, dentro do array
                     listaMusicas = musicas
                     popupBusca.innerHTML = ""
 
@@ -158,11 +164,16 @@
                         popupBusca.textContent = "Nenhuma música ou artista encontrado."
                         return
 
-                        // se a lista não retornar nenhuma música, é porque não tem nenhuma mesmo
+                        // se a lista do objeto estiver vazia, é porque nenhum música ou artista
+                        // foi encontrado pela API da Deezer, e então dentro do popup, exibe
+                        // o texto descrito
 
                     }
 
-                    // aqui os cards são desenhados a medida que a gente percorre o array de musicas
+                    // se não estiver vazia, ela cai dentro do laço for que percorre o array
+                    // até o último índice. Adiciona a lista a img, o titulo, artista
+                    // e o elemento lista em si vem carregado com um onclick que executa a função
+                    // mostrar() mais abaixo
 
                     for (let i = 0; i < musicas.length; i++) {
 
@@ -177,17 +188,21 @@
 
                     console.log(erro)
                     popupBusca.textContent = "Não foi possível realizar a busca."
+                    // caso a promise falhe, printa no console o erro, e joga essa mensagem
+                    // no popup de busca
 
                 })
 
-        }, 400)
+        }, 400) // tá aqui ó, o intervalo do setTimeout
 
     }
 
-
-    // através dessa função, a o disco quebrado some quando a gente clica em uma música
-    // e ainda na mesma função, ela some com o popup de busca, e com o input, quando seleciona uma música
-
+    // a função de mostrar, é ativada quando algum item da lista do popup é clicada
+    // a função em si guarda a música clicada, some com o estado vazio da tela, 
+    // caso seja a primeira musica a ser adicionada, e chama a função de criar card. 
+    // Os parâmetros estão vazios pois a musica ainda não tem ID interno no banco, 
+    // nem o genero salvo, e serão reatribuidos na função de salvar no banco de dados
+    // por fim, some com o popup de busca, e esvazia a input de busca digitada
     function mostrar(indice) {
 
         const musica = listaMusicas[indice]
@@ -204,7 +219,8 @@
     }
 
 
-    // aqui é onde se desenha os cards das músicas selecionadas
+    // a função abaixo cria o card apenas de forma visual por enquanto, cria a div do card
+    // e dá pra ele a classe de "card_musica" dentro do CSS
 
     function criarCard(musica, idBanco, genero) {
 
@@ -214,9 +230,13 @@
         if (idBanco != null) {  
             
             card.dataset.id = idBanco
-
+            // verificar se a música já existe no banco de dados. Se existir,
+            // associa o card com o id já existente do banco de dados. 
+            // Serve para quando for apagar alguma música, ou alterar o gênero dela
         }
 
+        // desenha o card da música selecionada, pegando do objeto resposta de Deezer,
+        // a foto da capa, o titulo da musica, nome do artista, e desenha também os botões
         card.innerHTML = 
         `
         <div class="linha_musica">
@@ -244,25 +264,44 @@
 
         <div class="player_deezer" style="display: none;"></div>
 `;
-
+        // esse appendChild anexa o novo card criado ao containerCards, que é a div de cards
+        // da playlist, declarada dentro do javascript
         containerCards.appendChild(card);
 
+        // essas duas declarações basicamente estão capturando a classe de CSS dentro
+        // do elemento "card" em uma variável, para poder usar depois
         const botaoDropdown = card.querySelector(".btn_dropdown")
         const playerDeezer = card.querySelector(".player_deezer")
 
+        // capturando o id Deezer de uma música em uma variável
         const idDeezer = String(musica.id_musica || "")
 
         if (botaoDropdown && /^\d+$/.test(idDeezer)) {
-
+            // aqui faz com que se o botão de dropdown existir, e o idDeezer só conter dígitos
+            // (sim, essa coisa feia aí significa que não é pra ter nada além de números)
+            // quando a condição é cumprida, o card é elegível a ter um iframe quando se clica em 
+            // dropdown
+            
             botaoDropdown.onclick = function () {
+                // caso o botão dropdown seja pressionado, executa a função, que gera o iframe
+                // o iframe incorpora uma outra página web dentro da hospedeira
+                // nesse caso, estou colocando na minha página, o player da deezer, que é uma outra
+                // página.
 
                 if (playerDeezer.style.display === "none") {
+                    // se o player estiver fechado, ele verifica se há um iframe para ele
+                    // antes de abri-lo
 
                     if (!playerDeezer.querySelector("iframe")) {
+                        // aqui ele vê se há um iframe para a música, e caso não tenha
+                        // ele vai criar um
 
                         const iframe = document.createElement("iframe")
 
                         iframe.src = "https://widget.deezer.com/widget/dark/track/" + idDeezer
+                        // aqui acontece o funcionamento do iframe da Deezer.
+                        // é usado o link do widget e concatenado com o idDeezer da música
+                        // abaixo, o iframe gerado é personalizado com as dimensões preferidas
 
                         iframe.width = "100%"
                         iframe.height = "150"
@@ -270,13 +309,20 @@
                         iframe.allowFullscreen = true
 
                         playerDeezer.appendChild(iframe)
+                        // appendChild anexa o iframe ao card
 
                     }
+
+                    // e então, a área do player é exibida junto com o iframe, com o block
+                    // e o botãozinho de descer o player inverte o sentido, achei que fica legal
 
                     playerDeezer.style.display = "block"
                     botaoDropdown.innerHTML = "▲"
 
                 } else {
+
+                    // caso o player esteja fechado, a área dele é esvaziada, ele fica oculto
+                    // e o botão de dropdown fica para baixo, pronto a ser pressionado
 
                     playerDeezer.innerHTML = ""
                     playerDeezer.style.display = "none"
@@ -288,18 +334,23 @@
 
         }
 
+        // aqui vamos declarar a classe de CSS qual fica o botão de genero, e o input de genero
+        // vamos fazer uma coisa legal, que é fazer o o botão virar input, ocultando o botão
+        // e mostrando o input, e o inverso
         const botaoGenero = card.querySelector(".btn_genero")
         const inputGenero = card.querySelector(".input_genero")
 
         if (genero) {
 
+            // aqui ele vê se já existe um genero dentro do banco de dados para a música
+            // se houver, já deixa o conteúdo do botão e do input com o genero salvo.
             botaoGenero.textContent = genero
             inputGenero.value = genero
 
         }
 
-        // ABRIR CAMPO DE GÊNERO
-
+        // aqui ao clicar no botão de gênero, ele some com o botão, e coloca o input no lugar
+        // e faz com que o foco venha sobre o input
         botaoGenero.onclick = function () {
 
             botaoGenero.style.display = "none";
@@ -308,20 +359,26 @@
             
         };
 
-        // SALVAR AO PRESSIONAR ENTER OU SAIR DO CAMPO
 
+        // as duas funções abaixo fazem com que o gênero seja salvo assim que o input 
+        // saia do foco do usuário. Isso acontece quando ele clica fora do input, e
+        // quando pressiona o Enter em seu teclado.
         inputGenero.onkeydown = function (evento) {
             if (evento.key == "Enter") {
                 inputGenero.blur()
             }
         };
-
+        // quando o blur acontece, seja com enter, ou clicando fora, é acionado a função de
+        // salvar o gênero da música, que vem com os parâmetros necessários para poder usar 
+        // dentro da função
         inputGenero.onblur = function () {
             salvarGenero(musica, card, botaoGenero, inputGenero);
         };
 
-        // REMOVER MÚSICA
-
+        // aqui ele referencia o item da classe do botão que remove música, o Xzinho
+        // e associa ele a função de remover card, ao ser pressionado, e seu parâmetro é o
+        // próprio card, para poder utilizar dentro da função
+        // essa função vai aparecer mais a abaixo
         card.querySelector(".btn_remover").onclick = function () {
             removerCard(card)
         };
@@ -329,43 +386,53 @@
     }
 
 
-    // SALVAR GÊNERO E MÚSICA NO BANCO
-
+    // aqui é a função que salva genero, recebe os elementos e dados necessários para isso
     function salvarGenero(musica, card, botaoGenero, inputGenero) {
 
+        // aqui se declara o genero, que vai ser o que está dentro da input de genero
+        // se captura também o id do usuário no sessionstorage, salvo no login
+        // e o idBanco da música de antes, para verificações se a música já está no banco
         const genero = inputGenero.value.trim();
         const idUsuario = sessionStorage.ID_USUARIO;
         const idBanco = card.dataset.id
 
+        // se a input estiver vazia, o botão fica a mostra, e o input oculto
         if (!genero) {
-            botaoGenero.style.display = "inline-block";
-            inputGenero.style.display = "none";
+            botaoGenero.style.display = "inline-block"
+            inputGenero.style.display = "none"
             return;
         }
 
+        // se não houver o id do usuário, ele não consegue inputar um genero
         if (!idUsuario) {
             console.log("Usuário não está logado.");
-            botaoGenero.style.display = "inline-block";
-            inputGenero.style.display = "none";
-            return;
+            botaoGenero.style.display = "inline-block"
+            inputGenero.style.display = "none"
+            return
         }
 
         botaoGenero.disabled = true;
 
-        // se a música já existe, com o gênero, e tudo cadastrado, é feito a alteração do gênero dela
-
+        // se a música já existe no banco de dados, ao realizar o input de genero, ele é
+        // atualizado, e não inserido no banco de dados.
+        // para atualizações, o método ideal é PUT, que faz o update, POST é para inserts
         if (idBanco) {
 
+            // envia uma requisição do tipo PUT, que vai ser levada para rota de musica.js
+            // musica.js -> musicaController.js -> musicaModel.js
+            // onde vai ser guiada para a função de atualizar-genero
+            // vai junto do URL, o idBanco da música
             fetch("/musica/atualizar-genero/" + idBanco, {
 
-                method: "PUT",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({genero: genero})
+                method: "PUT", // indica que a operação é a atualização de um registro
+                headers: {"Content-Type": "application/json"},// indica que o corpo da req é um json
+                body: JSON.stringify({genero: genero})// aqui é o corpo da req,"empacotado" em json
 
             })
 
             .then(function (resposta) {
-
+                // aqui, é onde a resposta da requisição cai, se for sucesso,
+                // é exibido no console, e segue para baixo
             console.log("Status:", resposta.status);
 
             return resposta.text().then(function (dados) {
@@ -374,6 +441,7 @@
 
 
             if (!resposta.ok) {
+                // se a promise falhar, exibe a falha que a requisição retorna
             throw new Error(dados);
             }
 
@@ -384,7 +452,7 @@
 })
             
             .then (function (dados) {
-
+                // se for algo diferente de sucesso, ele não atualiza, e solta esse erro
                 if (!dados.sucesso) {
 
                     throw new Error("Não foi possível atualizar o gênero") 
@@ -412,13 +480,14 @@
         }
 
         // se a música é nova, e não existe no banco de dados ainda, é feito o cadastro da mesma
+        // algo parecido com o update do genero,
 
-        fetch("/musica/cadastrar", {
+        fetch("/musica/cadastrar", { // acessa a rota de cadastrar, de musica
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                titulo: musica.titulo,
-                artista: musica.artista,
+            body: JSON.stringify({ // dessa vez, envia o corpo inteiro de json dos dados da música
+                titulo: musica.titulo, // que a listaMusicas trouxe, mas acrescenta o gênero
+                artista: musica.artista, // que o usuário inseriu
                 genero: genero,
                 id_musica: musica.id_musica,
                 id_artista: musica.id_artista,
@@ -428,8 +497,11 @@
         })
 
             .then(function (resposta) {
+                // se der erro, ele encaminha a requisição para catch, e exibe o erro.
+                // se der certo, ele retorna sucesso, e executa o INSERT no BD
                 if (!resposta.ok) throw new Error("Erro ao cadastrar música.");
                 return resposta.json();
+
             })
 
             .then(function (dados) {
@@ -438,13 +510,17 @@
                     throw new Error("Não foi possível cadastrar a música.");
                 }
 
+                // guarda no card o id retornado pelo banco, assim, a próxima vez
+                // a página vai saber que essa música já foi cadastrada
                 card.dataset.id = dados.id;
 
+                // aqui acontece o acesso a rota de associar, que associa a música a um usuário
+                // fazendo insert dentro da tabela associativa usuario_musica
                 return fetch("/musica/associar", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        fk_usuario: idUsuario,
+                    method: "POST", // método post, para insert
+                    headers: { "Content-Type": "application/json" }, // avisando que o conteúdo da
+                    body: JSON.stringify({ // requisição vem em json, como está em body
+                        fk_usuario: idUsuario, // esse é o corpo da requisição
                         fk_musica: dados.id
                     })
                 });
@@ -452,8 +528,11 @@
             })
 
             .then(function (resposta) {
+
                 if (!resposta.ok) throw new Error("Erro ao associar música.");
                 return resposta.json();
+                // se a promise falhar, entrega um erro, que cai direto para o catch
+
             })
 
             .then(function () {
@@ -461,6 +540,9 @@
                 botaoGenero.textContent = genero;
                 botaoGenero.style.display = "inline-block";
                 botaoGenero.disabled = false;
+                // se a promise der certo, além do sucesso que o controller vai printar,
+                // indicando que o models conseguiu fazer a associação, o input vai se tranformar
+                // num botão novamente, e seu content vai ser o genero que o usuário inseriu
             })
 
             .catch(function (erro) {
@@ -472,27 +554,30 @@
 
     }
 
-
-    // REMOVER MÚSICA
-
+    // aqui acontece a função que remove a música da tela, e do banco de dados
     function removerCard(card) {
 
         const idBanco = card.dataset.id;
 
-        // Se ainda não foi salva, remove apenas da tela.
-
+        // Se ainda não foi salva, remove apenas da tela, através da função tirardatela()
         if (!idBanco) {
             tirarDaTela(card);
             return;
         }
 
+        // mas se estiver no banco, ele envia uma requisição pela rota de musica/remover,
+        // junto ao sessionStorage do id do usuário, e o idbanco da música
         fetch("/musica/remover/" + sessionStorage.ID_USUARIO + "/" + idBanco, {
-            method: "DELETE"
+            method: "DELETE" // método delete para remoção de dados no banco de dados
         })
 
             .then(function (resposta) {
+
                 if (!resposta.ok) throw new Error("Erro ao remover música.");
                 tirarDaTela(card);
+                // se o promise falhar, ele lança um erro, mas se der certo
+                // e controller lançar sucesso:true, além de models ter executado o delete,
+                // a música é removida da tela playlist.
             })
 
             .catch(function (erro) {
@@ -501,11 +586,11 @@
 
     }
 
-
-    // ATUALIZAR TELA APÓS REMOÇÃO
-
+    // função de remoção da tela playlist
     function tirarDaTela(card) {
 
+        // pega o cardID da música que passou pela função anterior, e remove
+        // caso não haja mais nenhum card na tela_playlist, o estado vazio é exibido novamente
         card.remove();
 
         if (containerCards.children.length == 0) {
@@ -514,8 +599,7 @@
 
     }
 
-
-    // CARREGAR PLAYLIST DO USUÁRIO
+    // função que carrega a playlist dele ao iniciar a página
 
     function carregarPlaylist() {
 
@@ -523,22 +607,27 @@
 
         if (!idUsuario) {
             window.location = "login.html";
-            return;
+            return; // se não há um idUsuario no sessionStorage, ele é redirecionado a login
         }
 
+        // assim que a página carrega, é feito uma requisição a rota musica/listar
         fetch("/musica/listar/" + idUsuario)
 
+        // 
             .then(function (resposta) {
                 if (!resposta.ok) throw new Error("Erro ao carregar playlist.");
-                return resposta.json();
+                return resposta.json(); // se model conseguir fazer o select, controller
+                                        // devolve um json com as músicas a serem exibidas
             })
 
             .then(function (musicas) {
 
+                // se dentro do json, houver alguma música sequer, o estado vazio some
                 if (musicas.length > 0) {
                     estadoVazio.style.display = "none";
                 }
 
+                // e as músicas são desenhadas, através do criarCard anterior
                 for (let i = 0; i < musicas.length; i++) {
                     criarCard(musicas[i], musicas[i].id, musicas[i].genero);
                 }

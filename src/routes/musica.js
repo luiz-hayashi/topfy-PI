@@ -33,8 +33,7 @@ router.get("/listar/:idUsuario", function (req, res) {
 
 })
 
-// aqui é a rota onde acontece a solicitação dos 
-
+// rota onde acontece a requisição pela dashboard
 router.get("/dashboard/:idUsuario", function (req, res) {
 
     musicaController.dashboard(req, res);

@@ -3,7 +3,8 @@ var router = express.Router();
 
 var deezerController = require("../controllers/deezerController");
 
-// aqui eu tô criando a função de busca para realizar a requisição para buscar as músicas dentro da API do Deezer
+// aqui é a rota de busca para buscar músicas na API da deezer. 
+// Essa rota leva a deezerController.js
 router.get("/buscar", function (req, res) {
     deezerController.buscar(req, res);
 })

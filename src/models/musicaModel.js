@@ -100,7 +100,7 @@ function contarGeneros(idUsuario) {
         FROM usuario_musica
         JOIN musica ON musica.id = usuario_musica.fk_musica
         WHERE usuario_musica.fk_usuario = ?
-        GROUP BY musica .genero
+        GROUP BY musica.genero
         ORDER BY total DESC;
     `;
 

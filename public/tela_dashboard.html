@@ -12,7 +12,8 @@
     <script src="./js/sessao.js"></script> 
     <link rel="icon" type="image/png" href="assets/icon/favicon.png">
 </head>
-<body onload="validarSessao(); carregarDashboard()">
+<body onload="validarSessao(); carregarDashboard()"> 
+    <!-- Quando abre a tela de dashboard, e desenhando a dashboard -->
 
 
     <div class="conteudo">
@@ -77,7 +78,7 @@
                 <div class="grafico_de_generos">
 
                     <canvas id="grafico_generos"></canvas>
-
+                    <!-- onde o gráfico de rosca generos fica-->
                 </div>
 
                 <ul id="lista_generos"></ul>
@@ -147,35 +148,52 @@
         var idUsuario = sessionStorage.ID_USUARIO;
 
         fetch("/musica/dashboard/" + idUsuario)
-        
+        // aqui acontece a requisição a rota de musica/dashboard com o Id do usuário logado
+        // por padrão, a requisição é GET   
+
             .then(function (resposta) {
+                // quando o promise chegar, se não tiver sido sucesso, dá erro
                 if (!resposta.ok) {
                     throw new Error("Não foi possível carregar os dados");
                 }
+                // se tiver dado certo, recebe os dados em json, e transforma em obj javascript
+                return resposta.json()
 
-                return resposta.json();
             })
+
             .then(function (dados) {
+                // agora, a resposta objeto da requisição se torna esse "dados"
+                // aqui são variáveis, a primeira é uma verificação booleana, se tem música
+                // as outras duas são para serem exibidas ou ocultas dependendo da verificação
                 var temMusicas = Number(dados.resumo.total_musicas) > 0;
                 var estadoVazio = document.querySelector(".conteudo_pagina_vazio");
                 var dashboard = document.querySelector(".dashboard");
 
-                if (temMusicas) {
+                if (temMusicas) { // se tiver músicas, some com estado vazio, e mostra dashboard
+
                     estadoVazio.style.display = "none";
                     dashboard.style.display = "grid";
-                } else {
+
+                } else { // se não, exibe estado vazio, e some com dashboard
+
                     estadoVazio.style.display = "flex";
                     dashboard.style.display = "none";
                     return;
+
                 }
 
                 var generosParaMostrar = agruparGeneros(dados.generos);
+                // aqui começa a preparação de dados para ir para dashboard
+                // esse generos pra mostrar é a função de agrupar, que mostra os 4 mais ouvidos,
+                // e soma em outros os outros menos ouvidos
 
-                mostrarResumo(dados.resumo);
-                mostrarGeneros(generosParaMostrar);
-                mostrarArtistas(dados.artistas);
-                criarGraficoGeneros(generosParaMostrar);
+                mostrarResumo(dados.resumo); // aqui declara cada pedaço da promise que traz
+                mostrarGeneros(generosParaMostrar);// os dados da dashboard
+                mostrarArtistas(dados.artistas);// cada um deles é o select, mas o último chama
+                criarGraficoGeneros(generosParaMostrar);// o chartJS
+
             })
+
             .catch(function (erro) {
                 console.error(erro);
                 document.getElementById("mensagem_dashboard").textContent =
@@ -184,52 +202,76 @@
     }
 
     function agruparGeneros(generos) {
+        // aqui é apenas o calculo dos generos, e agrupamento deles, e a lógica do outros
         var generosAgrupados = [];
         var totalOutros = 0;
 
         for (var i = 0; i < generos.length; i++) {
             if (i < 4) {
+
                 generosAgrupados.push(generos[i]);
+                // aqui são os gêneros que são exibidos, com suas músicas agrupadas
+
             } else {
+
                 totalOutros += Number(generos[i].total);
+                // e aqui são as outras, quando passa de 4 generos acumulados, todo o resto vai
+                // para esse outros
             }
         }
 
         if (generos.length > 4) {
+
             generosAgrupados.push({
+
                 genero: "Outros",
                 total: totalOutros
-            });
+
+            }); // e no final, adiciona esse "outros", como se fosse um gênero, dentro do mesmo array
+            // de generos
+
         }
 
         return generosAgrupados;
     }
 
     function mostrarResumo(resumo) {
+
         document.getElementById("total_musicas").textContent = resumo.total_musicas;
         document.getElementById("total_artistas").textContent = resumo.total_artistas;
         document.getElementById("total_generos").textContent = resumo.total_generos;
+        // essa função preenche os elementos strong das kpis, com o item do objeto resposta
+        // que a promise retornou
+
     }
 
     function mostrarGeneros(generos) {
+        // aqui é a função que de fato vai para o HTML, para compor o gráfico, no caso a legenda
+
         var listaGeneros = document.getElementById("lista_generos");
         listaGeneros.innerHTML = "";
 
+        // percorre os generos recebidos do promise, e cria um elemento lista para cada
+        // assim compondo a legenda, do gráfico de rosca
         for (var i = 0; i < generos.length; i++) {
+
             var genero = generos[i];
             var item = document.createElement("li");
-            item.classList.add("genero-" + (i + 1));
-            item.textContent =
-                genero.genero + ": " + genero.total + " músicas";
+            item.classList.add("genero-" + (i + 1)); //isso aqui adiciona cada genero a uma classe, de forma ordenada, o primeiro genero sempre vai ter a classe do .genero-1
+            item.textContent = genero.genero + ": " + genero.total + " músicas";// aqui reatribui o conteúdo da lista, para a lista de músicas por genero
+            listaGeneros.appendChild(item);//adiciona a lista generos a classe css de item
 
-            listaGeneros.appendChild(item);
         }
     }
 
     function mostrarArtistas(artistas) {
+
         var listaArtistas = document.getElementById("lista_artistas");
         listaArtistas.innerHTML = "";
 
+        // percorre com laço for, o objeto json da resposta, dessa vez procurando os artistas
+        // cada passada no laço cria uma div para cada artista, com imagem, e texto, 
+        // o próprio model limita a 3, então são sempre apenas 3. 
         for (var i = 0; i < artistas.length; i++) {
             var artista = artistas[i];
             var cartao = document.createElement("div");
@@ -239,20 +281,22 @@
 
             cartao.classList.add("artista-card");
 
+            // como o models retorna a consulta de forma decrescente,
+            // o javascript tipifica o rank do artista, de acordo com a ordem que ele aparece
             if (i === 0) {
-                cartao.classList.add("artista-primeiro");
+                cartao.classList.add("artista-primeiro");// adiciona o 1º a classe css do artista primeiro
             } else if (i === 1) {
-                cartao.classList.add("artista-segundo");
+                cartao.classList.add("artista-segundo");// adiciona o 1º a classe css do artista primeiro
             } else if (i === 2) {
-                cartao.classList.add("artista-terceiro");
-            }
+                cartao.classList.add("artista-terceiro");// adiciona o 1º a classe css do artista primeiro
+            } // essas adições servem para alterar o tamanho da foto, e ficar naquele estilo maneiro de pódio
 
-            imagem.src = artista.foto_artista;
-            imagem.alt = "Foto de " + artista.artista;
-            nome.textContent = (i + 1) + "º " + artista.artista;
-            quantidade.textContent = artista.total + " músicas";
+            imagem.src = artista.foto_artista; // pega dentro do objeto, a foto do artista
+            imagem.alt = "Foto de " + artista.artista; // adiciona o nome dele
+            nome.textContent = (i + 1) + "º " + artista.artista; // cria a ordenção junto com o laço for, na ordem
+            quantidade.textContent = artista.total + " músicas"; // devolve o total de cada artista, capturado na consulta, e dentro do objeto
 
-            cartao.appendChild(imagem);
+            cartao.appendChild(imagem); 
             cartao.appendChild(nome);
             cartao.appendChild(quantidade);
             listaArtistas.appendChild(cartao);

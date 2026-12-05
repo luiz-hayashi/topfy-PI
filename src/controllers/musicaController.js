@@ -22,7 +22,7 @@ function cadastrar(req, res) {
     musicaModel.cadastrar(titulo, artista, genero, id_musica, id_artista, capa, foto_artista)
     
     .then(function (resultado) {
-
+        // se der certo, trás a mensagem de sucesso
         res.json({ id: resultado.insertId, sucesso: true});
 
     })
@@ -119,7 +119,6 @@ function remover(req, res) {
 } 
 
 // aqui acontece a verificação, e a função de atualizar o gênero por meio do controllers
-
 function atualizarGenero(req, res) {
 
     var idMusica = req.params.idMusica
@@ -140,6 +139,9 @@ function atualizarGenero(req, res) {
 
             res.json({sucesso:true})
 
+            // se a execução do model funcionar, ele retorna com esse sucesso:true, e com essa 
+            // resposta, o novo gênero passa a ser exibido na página, quando devolvido para a página
+
         })
 
     .catch(function (erro) {
@@ -150,6 +152,7 @@ function atualizarGenero(req, res) {
 
 }
 
+// função da rota de musica/dashboard
 function dashboard(req, res) {
 
     var idUsuario = Number(req.params.idUsuario);
@@ -160,6 +163,8 @@ function dashboard(req, res) {
 
     }
 
+    // Promisse all faz com que todas as promises que tem a ver com dashboard, sejam cumpridas
+    // com uma só, que é o caso da dashboard. é uma função asincrona 
     Promise.all([
 
         musicaModel.contarGeneros(idUsuario),
@@ -174,6 +179,7 @@ function dashboard(req, res) {
                 generos: resultados[0],
                 artistas: resultados[1],
                 resumo: resultados[2][0]
+                // se a promise for bem sucedida, deve retornar este json para a página de dashboard
 
             });
 
